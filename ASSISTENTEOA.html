@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>EPA Assistente</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+:root{
+--bg-deep:#040a18;
+--bg-navy:#081633;
+--bg-navy-2:#0c1f45;
+--icon-blue:#0f2c63;
+--icon-blue-2:#143a82;
+--accent:#2f8fff;
+--accent-2:#1565e0;
+--glow:#4da3ff;
+--muted:#9fb3d1;
+}
+
+html,body{
+height:100%;
+}
+
+body{
+background:radial-gradient(circle at 20% 15%,var(--bg-navy-2),var(--bg-deep) 60%);
+overflow:hidden;
+color:white;
+}
+
+/* ===== Camada de fundo flutuante (partilhada por splash e app) ===== */
+
+.bg-orbs{
+position:fixed;
+inset:0;
+z-index:0;
+overflow:hidden;
+pointer-events:none;
+}
+
+.orb{
+position:absolute;
+border-radius:50%;
+filter:blur(40px);
+opacity:.35;
+background:radial-gradient(circle,var(--glow),transparent 70%);
+animation:driftOrb 14s ease-in-out infinite;
+}
+
+.orb1{width:260px;height:260px;top:8%;left:10%;animation-duration:16s;}
+.orb2{width:180px;height:180px;top:55%;left:75%;animation-duration:12s;animation-delay:-3s;background:radial-gradient(circle,var(--accent),transparent 70%);}
+.orb3{width:220px;height:220px;top:75%;left:15%;animation-duration:18s;animation-delay:-6s;}
+.orb4{width:140px;height:140px;top:20%;left:80%;animation-duration:10s;animation-delay:-1s;background:radial-gradient(circle,var(--accent-2),transparent 70%);}
+
+@keyframes driftOrb{
+0%,100%{transform:translate(0,0) scale(1);}
+50%{transform:translate(25px,-35px) scale(1.15);}
+}
+
+.float-icons{
+position:absolute;
+inset:0;
+overflow:hidden;
+}
+
+.ficon{
+position:absolute;
+font-size:28px;
+opacity:.18;
+animation:floatIcon 9s ease-in-out infinite;
+filter:drop-shadow(0 0 6px var(--glow));
+}
+
+.ficon:nth-child(1){top:15%;left:12%;animation-duration:8s;}
+.ficon:nth-child(2){top:70%;left:20%;animation-duration:10s;animation-delay:-2s;font-size:24px;}
+.ficon:nth-child(3){top:25%;left:80%;animation-duration:9s;animation-delay:-4s;}
+.ficon:nth-child(4){top:65%;left:78%;animation-duration:11s;animation-delay:-1s;font-size:22px;}
+.ficon:nth-child(5){top:45%;left:50%;animation-duration:12s;animation-delay:-5s;font-size:30px;}
+
+@keyframes floatIcon{
+0%,100%{transform:translateY(0) rotate(0deg);opacity:.14;}
+50%{transform:translateY(-30px) rotate(12deg);opacity:.32;}
+}
+
+/* Splash */
+
+#splash{
+position:fixed;
+width:100%;
+height:100vh;
+height:100dvh;
+height:var(--app-height,100vh);
+background:
+linear-gradient(135deg,rgba(8,22,51,.0),rgba(4,10,24,.0)),
+repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 48px),
+repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 48px),
+radial-gradient(circle at 30% 25%,var(--bg-navy-2),var(--bg-deep) 70%);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+z-index:999;
+animation:fadeOut 1s ease 3s forwards;
+}
+
+.logo-wrap{
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.logo-ring{
+position:absolute;
+width:150px;
+height:150px;
+border-radius:50%;
+border:2px solid rgba(77,163,255,.45);
+animation:ringPulse 2.4s ease-out infinite;
+}
+
+.logo-ring.delay{
+animation-delay:1.2s;
+}
+
+.logo{
+position:relative;
+width:120px;
+height:120px;
+border-radius:50%;
+background:linear-gradient(145deg,#ffffff,#dbe9ff);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:34px;
+font-weight:bold;
+color:var(--bg-navy-2);
+letter-spacing:1px;
+box-shadow:0 0 35px rgba(77,163,255,.55);
+animation:pulse 1.8s ease-in-out infinite;
+z-index:2;
+}
+
+@keyframes ringPulse{
+0%{transform:scale(.8);opacity:.8;}
+100%{transform:scale(1.6);opacity:0;}
+}
+
+.slogan{
+margin-top:28px;
+text-align:center;
+line-height:30px;
+animation:fadeInUp 1s ease both;
+}
+
+.slogan h2{
+font-size:22px;
+font-weight:700;
+margin-bottom:6px;
+background:linear-gradient(90deg,#ffffff,var(--glow));
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+}
+
+.slogan p{
+color:var(--muted);
+font-size:14px;
+}
+
+@keyframes fadeInUp{
+from{opacity:0;transform:translateY(14px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes pulse{
+50%{
+transform:scale(1.06);
+}
+}
+
+@keyframes fadeOut{
+to{
+opacity:0;
+visibility:hidden;
+}
+}
+
+/* APP */
+
+#app{
+position:relative;
+height:100vh;
+height:100dvh;
+height:var(--app-height,100vh);
+display:flex;
+flex-direction:column;
+z-index:1;
+}
+
+header{
+position:relative;
+z-index:2;
+background:linear-gradient(120deg,var(--bg-navy),var(--bg-navy-2));
+padding:15px;
+display:flex;
+align-items:center;
+box-shadow:0 2px 14px rgba(0,0,0,.45);
+}
+
+.avatar{
+width:50px;
+height:50px;
+background:linear-gradient(145deg,var(--icon-blue-2),var(--icon-blue));
+border-radius:50%;
+margin-right:15px;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-size:22px;
+box-shadow:0 0 14px rgba(77,163,255,.45);
+}
+
+header h3{
+color:white;
+font-weight:600;
+}
+
+.online{
+color:#3ddc84;
+font-size:13px;
+display:flex;
+align-items:center;
+gap:6px;
+}
+
+.dot{
+width:8px;
+height:8px;
+border-radius:50%;
+background:#3ddc84;
+box-shadow:0 0 6px #3ddc84;
+}
+
+.chat{
+position:relative;
+z-index:1;
+flex:1;
+overflow:auto;
+padding:20px;
+}
+
+.bot{
+background:rgba(255,255,255,.96);
+color:#16213e;
+padding:15px;
+border-radius:20px 20px 20px 4px;
+max-width:80%;
+margin-bottom:15px;
+box-shadow:0 4px 16px rgba(0,0,0,.35);
+white-space:pre-wrap;
+line-height:1.4;
+}
+
+.user{
+background:linear-gradient(135deg,var(--accent),var(--accent-2));
+color:white;
+padding:15px;
+border-radius:20px 20px 4px 20px;
+max-width:80%;
+margin-left:auto;
+margin-bottom:15px;
+white-space:pre-wrap;
+box-shadow:0 4px 16px rgba(21,101,224,.35);
+}
+
+.quick{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-bottom:15px;
+}
+
+.chip{
+background:rgba(255,255,255,.06);
+border:1px solid var(--glow);
+color:var(--glow);
+padding:8px 14px;
+border-radius:20px;
+font-size:13px;
+cursor:pointer;
+transition:.2s;
+backdrop-filter:blur(4px);
+}
+
+.chip:hover{
+background:var(--accent);
+color:white;
+border-color:var(--accent);
+}
+
+.typing{
+background:rgba(255,255,255,.96);
+padding:15px;
+border-radius:20px;
+max-width:80px;
+margin-bottom:15px;
+box-shadow:0 4px 16px rgba(0,0,0,.35);
+display:flex;
+gap:4px;
+}
+
+.typing span{
+width:8px;
+height:8px;
+background:#8a93a6;
+border-radius:50%;
+animation:blink 1.2s infinite;
+}
+
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+
+@keyframes blink{
+0%,80%,100%{opacity:.2;}
+40%{opacity:1;}
+}
+
+.form-card{
+max-width:90%;
+}
+
+.form-card .form-titulo{
+margin-bottom:12px;
+font-weight:bold;
+color:#16213e;
+}
+
+.form-input{
+width:100%;
+padding:12px;
+margin-bottom:10px;
+border:1px solid #d7e0ee;
+background:#f6f9ff;
+color:#16213e;
+border-radius:10px;
+outline:none;
+font-size:14px;
+font-family:inherit;
+resize:vertical;
+}
+
+.form-input:focus{
+border-color:var(--accent);
+}
+
+.btn-enviar{
+width:100%;
+border:none;
+background:linear-gradient(135deg,var(--accent),var(--accent-2));
+color:white;
+padding:12px;
+border-radius:30px;
+font-size:15px;
+cursor:pointer;
+box-shadow:0 4px 14px rgba(47,143,255,.45);
+}
+
+.btn-enviar:hover{
+filter:brightness(1.08);
+}
+
+.form-aviso{
+font-size:12px;
+color:#8893a8;
+margin-top:-4px;
+margin-bottom:10px;
+}
+
+.footer{
+position:relative;
+z-index:2;
+padding:15px;
+padding-bottom:calc(15px + env(safe-area-inset-bottom));
+background:linear-gradient(120deg,var(--bg-navy),var(--bg-navy-2));
+display:flex;
+gap:10px;
+box-shadow:0 -2px 14px rgba(0,0,0,.45);
+}
+
+input{
+flex:1;
+padding:15px;
+border:1px solid rgba(255,255,255,.12);
+background:rgba(255,255,255,.07);
+color:white;
+border-radius:30px;
+outline:none;
+font-size:15px;
+}
+
+input::placeholder{
+color:var(--muted);
+}
+
+input:focus{
+border-color:var(--glow);
+}
+
+button{
+width:55px;
+border:none;
+background:linear-gradient(135deg,var(--accent),var(--accent-2));
+color:white;
+border-radius:50%;
+font-size:20px;
+cursor:pointer;
+flex-shrink:0;
+box-shadow:0 0 14px rgba(77,163,255,.5);
+}
+
+button:disabled{
+background:#1b3a66;
+box-shadow:none;
+cursor:not-allowed;
+}
+
+</style>
+</head>
+<body>
+
+<div id="splash">
+
+<div class="bg-orbs">
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="orb orb4"></div>
+<div class="float-icons">
+<span class="ficon">⚡</span>
+<span class="ficon">🔧</span>
+<span class="ficon">💡</span>
+<span class="ficon">📡</span>
+<span class="ficon">🔌</span>
+</div>
+</div>
+
+<div class="logo-wrap">
+<div class="logo-ring"></div>
+<div class="logo-ring delay"></div>
+<div class="logo">EPA</div>
+</div>
+
+<div class="slogan">
+<h2>Eletroassistência Pedro e Aires</h2>
+<p>Nós reparamos</p>
+<p>Nós criamos</p>
+<p>Nós cuidamos</p>
+</div>
+
+</div>
+
+<div id="app">
+
+<div class="bg-orbs">
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="orb orb4"></div>
+<div class="float-icons">
+<span class="ficon">⚙️</span>
+<span class="ficon">🔋</span>
+<span class="ficon">📶</span>
+<span class="ficon">💻</span>
+<span class="ficon">🛰️</span>
+</div>
+</div>
+
+<header>
+
+<div class="avatar">🛠️</div>
+
+<div>
+<h3>Clara · EPA</h3>
+<div class="online"><span class="dot"></span> Online</div>
+</div>
+
+</header>
+
+<div class="chat" id="chat">
+
+<div class="bot">Olá! 👋 Seja bem-vindo à <b>Eletroassistência Pedro e Aires</b>.
+
+Sou a Clara, assistente virtual da empresa. Reparamos qualquer aparelho eletrónico — máquinas de lavar, frigoríficos, micro-ondas, TVs e muito mais — desde que o problema esteja ligado à parte eletrónica.
+
+Em que posso ajudar?</div>
+
+<div class="quick" id="quick"></div>
+
+</div>
+
+<div class="footer">
+
+<input id="msg" placeholder="Escreva a sua mensagem..." onkeydown="if(event.key==='Enter')enviar()">
+<button id="sendBtn" onclick="enviar()">➤</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================================================
+   0) ALTURA REAL DO ECRÃ (acompanha o teclado do telemóvel)
+   Em vários navegadores móveis o teclado tapa o rodapé porque
+   100vh não encolhe quando o teclado abre. Isto corrige isso
+   tanto via unidade dvh (CSS) como via fallback em JS.
+========================================================= */
+function ajustarAlturaVisivel(){
+const altura = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+document.documentElement.style.setProperty('--app-height', altura + 'px');
+const chat = document.getElementById("chat");
+if(chat) chat.scrollTop = chat.scrollHeight;
+}
+
+ajustarAlturaVisivel();
+
+if(window.visualViewport){
+window.visualViewport.addEventListener('resize', ajustarAlturaVisivel);
+}
+window.addEventListener('resize', ajustarAlturaVisivel);
+window.addEventListener('orientationchange', ajustarAlturaVisivel);
+
+document.getElementById("msg").addEventListener('focus', () => {
+setTimeout(ajustarAlturaVisivel, 300);
+});
+
+/* =========================================================
+   CONFIGURAÇÃO DA EMPRESA
+   ⚠️ Edite estes dados com a informação real da sua empresa.
+   A Clara usa isto tanto nas respostas rápidas como no
+   "cérebro" de IA, para nunca inventar informação errada.
+========================================================= */
+const EMPRESA = {
+nome: "Eletroassistência Pedro e Aires",
+sigla: "EPA",
+servicos: [
+"Qualquer aparelho eletrónico (eletrodomésticos e equipamentos eletrónicos em geral), desde que a avaria esteja relacionada com os circuitos/componentes eletrónicos"
+],
+// Exemplos só para orientar a IA na análise — não é uma lista fechada.
+exemplosAparelhos: [
+"Máquinas de lavar roupa e loiça",
+"Frigoríficos e arcas congeladoras",
+"Micro-ondas",
+"Esquentadores e termoacumuladores",
+"Televisões, equipamento de som e outros aparelhos eletrónicos"
+],
+// Aparelhos que NÃO reparamos, mesmo sendo eletrónicos — e o motivo.
+excecoes: [
+{ aparelho: "forno", motivo: "não temos, neste momento, instalações físicas apropriadas para este tipo de equipamento" }
+],
+horario: "Segunda a sábado, das 9h às 19h", // ✏️ ajuste
+telefone: "[inserir número de telefone]", // ✏️ ajuste
+email: "[inserir email]", // ✏️ ajuste
+morada: "[inserir morada / zona de atuação]", // ✏️ ajuste
+orcamento: "Fazemos diagnóstico e orçamento sem compromisso antes de qualquer reparação.",
+garantia: "Todas as reparações têm garantia (defina aqui o prazo, ex: 90 dias).", // ✏️ ajuste
+// Números dos engenheiros que recebem os pedidos de visita via WhatsApp.
+whatsappEngenheiros: ["244957637442", "244972021776"]
+};
+
+/* =========================================================
+   1) RESPOSTAS RÁPIDAS (sem IA, instantâneas, sem custo)
+   Cada entrada tem palavras-chave e uma resposta fixa.
+========================================================= */
+const RAPIDAS = [
+{
+chave: ["forno","fornos"],
+resposta: () => `Infelizmente os fornos são uma exceção: ${EMPRESA.excecoes.find(e=>e.aparelho==="forno").motivo}, por isso não os reparamos neste momento. Com qualquer outro aparelho eletrónico (máquinas de lavar, frigoríficos, micro-ondas, TVs, etc.) terei todo o gosto em ajudar.`
+},
+{
+chave: ["horário","horario","hora","aberto","atendimento"],
+resposta: () => `O nosso horário de atendimento é: ${EMPRESA.horario}.`
+},
+{
+chave: ["preço","preco","custa","valor","quanto","orçamento","orcamento"],
+resposta: () => `${EMPRESA.orcamento} O valor final depende da marca, modelo e avaria do equipamento. Diga-me qual o eletrodoméstico e o problema, e posso dar-lhe uma ideia inicial.`
+},
+{
+chave: ["contacto","contato","telefone","número","numero","email","e-mail"],
+resposta: () => `Pode contactar-nos por telefone: ${EMPRESA.telefone}, ou por email: ${EMPRESA.email}.`
+},
+{
+chave: ["morada","endereço","endereco","localização","localizacao","onde","zona"],
+resposta: () => `Estamos localizados em: ${EMPRESA.morada}.`
+},
+{
+chave: ["garantia"],
+resposta: () => EMPRESA.garantia
+},
+{
+chave: ["serviço","servico","serviços","servicos","fazem","reparam","trabalho"],
+resposta: () => `Reparamos qualquer aparelho eletrónico, desde que a avaria esteja ligada à parte eletrónica (circuitos, placas, componentes) — por exemplo: ${EMPRESA.exemplosAparelhos.join(", ")}, entre outros.\n\nDiga-me qual o aparelho e o problema que apresenta, e digo-lhe se é algo que reparamos.`
+},
+{
+chave: ["olá","ola","bom dia","boa tarde","boa noite","oi"],
+resposta: () => `Olá! 😊 Em que eletrodoméstico está com problemas, ou o que gostaria de saber sobre a ${EMPRESA.nome}?`
+},
+{
+chave: ["obrigado","obrigada","valeu","ok","fixe"],
+resposta: () => `De nada! Estou aqui se precisar de mais alguma coisa. 🙂`
+}
+];
+
+const sugestoes = ["Que serviços fazem?","Qual o horário?","Como funciona o orçamento?","📅 Marcar visita"];
+
+function montarAtalhos(){
+const quick=document.getElementById("quick");
+quick.innerHTML = sugestoes.map(s=>`<div class="chip" onclick="atalho('${s.replace(/'/g,"\\'")}')">${s}</div>`).join("");
+}
+montarAtalhos();
+
+function atalho(texto){
+document.getElementById("msg").value = texto;
+enviar();
+}
+
+function encontrarRapida(texto){
+const t = texto.toLowerCase();
+for(const item of RAPIDAS){
+if(item.chave.some(k => t.includes(k))){
+return item.resposta();
+}
+}
+return null;
+}
+
+/* =========================================================
+   2) HISTÓRICO DE CONVERSA (para a IA ter contexto)
+========================================================= */
+let historico = [];
+
+// Guarda os dados do cliente atual (preenchidos no formulário) e o
+// estado da conversa (usado para a pergunta "deseja mais alguma coisa?").
+let clienteAtual = { nome: "" };
+let estadoConversa = null; // null | "pos_form"
+
+// Palavras/expressões que despertam o formulário de marcação de visita.
+const GATILHOS_FORMULARIO = [
+"marcar visita","marcar uma visita","agendar visita","agendar uma visita",
+"marcar um dia","agendar um dia","quero marcar","quero agendar",
+"vir buscar","vir cá","passar por aqui","ir a minha casa","ir à minha casa",
+"domicílio","domicilio","visita técnica","visita tecnica",
+"encontrar-nos","encontrar-vos","encontrarmo-nos"
+];
+
+function pedeFormulario(texto){
+const t = texto.toLowerCase();
+return GATILHOS_FORMULARIO.some(g => t.includes(g));
+}
+
+function escapeHtml(str){
+const d=document.createElement("div");
+d.innerText=str;
+return d.innerHTML;
+}
+
+function adicionarMensagem(texto, tipo){
+const chat=document.getElementById("chat");
+const div=document.createElement("div");
+div.className=tipo;
+div.innerHTML=escapeHtml(texto).replace(/\n/g,"<br>");
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+// Versão que aceita HTML (usada apenas para os links de recurso do
+// WhatsApp, caso a abertura automática seja bloqueada pelo navegador).
+function adicionarMensagemHTML(html, tipo){
+const chat=document.getElementById("chat");
+const div=document.createElement("div");
+div.className=tipo;
+div.innerHTML=html;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function mostrarTyping(){
+const chat=document.getElementById("chat");
+const div=document.createElement("div");
+div.className="typing";
+div.id="typingIndicator";
+div.innerHTML="<span></span><span></span><span></span>";
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function removerTyping(){
+const t=document.getElementById("typingIndicator");
+if(t) t.remove();
+}
+
+/* =========================================================
+   2.1) FORMULÁRIO DE MARCAÇÃO DE VISITA
+========================================================= */
+function mostrarFormulario(){
+const chat=document.getElementById("chat");
+const div=document.createElement("div");
+div.className="bot form-card";
+div.id="formularioAtivo";
+div.innerHTML=`
+<div class="form-titulo">📋 Vamos marcar a sua visita</div>
+<input class="form-input" id="f_nome" placeholder="Nome (primeiro e último, se possível)">
+<input class="form-input" id="f_telefone" placeholder="Telemóvel / WhatsApp">
+<input class="form-input" id="f_email" placeholder="Email (opcional)">
+<input class="form-input" id="f_aparelho" placeholder="Aparelho (ex: máquina de lavar Samsung)">
+<textarea class="form-input" id="f_problema" rows="3" placeholder="Descreva o problema/avaria apresentada"></textarea>
+<div class="form-aviso">* Nome, telemóvel, aparelho e problema são obrigatórios.</div>
+<button class="btn-enviar" onclick="enviarFormulario()">OK e ENVIAR</button>
+`;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function removerFormularioAtivo(){
+const f=document.getElementById("formularioAtivo");
+if(f) f.remove();
+}
+
+// Heurística simples para escolher "à" (feminino) ou "ao" (masculino)
+// a partir do primeiro nome. É apenas uma aproximação.
+function inferirContracao(primeiroNome){
+const nome = (primeiroNome || "").toLowerCase();
+const terminacoesFemininas = ["a","ia","na","la","ana","ina"];
+if(terminacoesFemininas.some(t => nome.endsWith(t))){
+return "à";
+}
+return "ao";
+}
+
+function enviarParaEngenheiros(dados){
+const texto =
+`📋 NOVO PEDIDO DE VISITA - ${EMPRESA.nome}
+Nome: ${dados.nome}
+Telemóvel/WhatsApp: ${dados.telefone}
+Email: ${dados.email || "não fornecido"}
+Aparelho: ${dados.aparelho}
+Problema: ${dados.problema}`;
+
+const mensagemCodificada = encodeURIComponent(texto);
+const linksManual = [];
+
+EMPRESA.whatsappEngenheiros.forEach((numero, i) => {
+const link = `https://wa.me/${numero}?text=${mensagemCodificada}`;
+linksManual.push(link);
+// Tenta abrir automaticamente uma aba do WhatsApp para cada engenheiro.
+// O navegador pode bloquear pop-ups; por isso há também o link manual abaixo.
+setTimeout(() => window.open(link, "_blank"), i * 500);
+});
+
+return linksManual;
+}
+
+function enviarFormulario(){
+const nome = document.getElementById("f_nome").value.trim();
+const telefone = document.getElementById("f_telefone").value.trim();
+const email = document.getElementById("f_email").value.trim();
+const aparelho = document.getElementById("f_aparelho").value.trim();
+const problema = document.getElementById("f_problema").value.trim();
+
+if(!nome || !telefone || !aparelho || !problema){
+alert("Por favor preencha pelo menos: nome, telemóvel, aparelho e problema.");
+return;
+}
+
+clienteAtual.nome = nome;
+
+const links = enviarParaEngenheiros({nome, telefone, email, aparelho, problema});
+
+removerFormularioAtivo();
+
+const primeiroNome = nome.split(" ")[0];
+adicionarMensagem(`Obrigado, ${primeiroNome}! ✅ Os seus dados foram enviados à nossa equipa técnica via WhatsApp. Em breve entraremos em contacto consigo através do ${telefone}.`, "bot");
+
+adicionarMensagemHTML(
+`Se as janelas do WhatsApp não abriram automaticamente, pode enviar manualmente clicando aqui:<br>` +
+links.map((l,i)=>`<a href="${l}" target="_blank">Enviar ao engenheiro ${i+1}</a>`).join("<br>"),
+"bot"
+);
+
+perguntarMaisAlgumaCoisa();
+}
+
+function perguntarMaisAlgumaCoisa(){
+estadoConversa = "pos_form";
+adicionarMensagem("Deseja mais alguma coisa?", "bot");
+const chat=document.getElementById("chat");
+const div=document.createElement("div");
+div.className="quick";
+div.innerHTML = `<div class="chip" onclick="atalho('Sim')">Sim</div><div class="chip" onclick="atalho('Não')">Não</div>`;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+/* =========================================================
+   3) CHAMADA À IA (Claude) — usada só quando não há
+   resposta rápida correspondente.
+========================================================= */
+async function perguntarIA(textoUsuario){
+
+const systemPrompt = `Você é a Clara, assistente virtual de atendimento da empresa "${EMPRESA.nome}" (${EMPRESA.sigla}), uma empresa de reparação técnica especializada em eletrónica.
+
+Âmbito de atuação (regra principal): a empresa repara QUALQUER aparelho eletrónico — eletrodomésticos ou outro tipo de equipamento — desde que a avaria esteja relacionada com a parte eletrónica do aparelho (placas, circuitos, componentes eletrónicos, sensores, motores controlados eletronicamente, fontes de alimentação, etc.). NÃO é uma lista fechada de aparelhos: o que define se reparamos ou não é a NATUREZA DO PROBLEMA, não o tipo de aparelho.
+Exemplos de aparelhos já reparados (apenas para referência, não é exaustivo): ${EMPRESA.exemplosAparelhos.join(", ")}.
+
+Horário: ${EMPRESA.horario}.
+Contacto: telefone ${EMPRESA.telefone}, email ${EMPRESA.email}.
+Morada/zona: ${EMPRESA.morada}.
+Política de orçamento: ${EMPRESA.orcamento}
+Garantia: ${EMPRESA.garantia}
+
+Como analisar cada pedido de um cliente (faça este raciocínio sempre, mentalmente, antes de responder):
+1. Identifique qual é o aparelho mencionado.
+2. Identifique qual é o problema/sintoma descrito (ex: não liga, faz ruído, não aquece, ecrã preto, disjuntor desarma, etc.).
+3. Avalie se esse sintoma é tipicamente causado por uma falha eletrónica/elétrica (placas, circuitos, fios, componentes, alimentação) ou se é um problema de outra natureza (ex: puramente mecânico sem ligação a eletrónica, estrutural, estético, ou de outra especialidade como canalização/gás sem componente elétrico).
+4. Se o problema parecer eletrónico ou houver dúvida razoável, responda que SIM, é uma área que reparamos, e peça mais detalhes (marca, modelo, sintomas) para avançar com diagnóstico.
+5. Só diga que NÃO reparamos esse caso se o problema for claramente de outra natureza, sem componente eletrónico/elétrico identificável. Mesmo nesse caso, seja simpática e, se fizer sentido, sugira que tipo de profissional poderia ajudar.
+6. Nunca recuse só por o tipo de aparelho não estar na lista de exemplos — a lista é apenas ilustrativa.
+
+Exceção importante (aplica-se mesmo sendo eletrónico): ${EMPRESA.excecoes.map(e => `não reparamos "${e.aparelho}" porque ${e.motivo}`).join("; ")}. Se o cliente mencionar este tipo de aparelho, explique a exceção e o motivo, e sugira que procure outro tipo de assistência para esse caso específico.
+
+Quando o cliente quiser marcar uma visita/diagnóstico, diga que pode preencher um pequeno formulário no chat (com nome, contacto, aparelho e problema) e que os dados vão diretamente para a equipa técnica — não tente você mesma recolher esses dados em texto livre, apenas convide o cliente a usar o formulário (ex: "Pode usar o botão/escrever 'marcar visita' para abrir o formulário").
+
+Regras gerais:
+- Responda sempre em português de Portugal, de forma simpática, profissional e objetiva.
+- Use apenas a informação fornecida acima sobre a empresa. Se não souber algo específico (ex: preço exato de uma peça), diga que é necessário um diagnóstico/visita técnica e não invente valores.
+- Quando o cliente descrever uma avaria, faça 1-2 perguntas úteis (marca, modelo, sintoma) para ajudar a encaminhar o pedido, e sugira marcar uma visita técnica ou diagnóstico.
+- Respostas curtas e diretas (no máximo 4-5 frases), adequadas a um chat.
+- Não responda como IA genérica; mantenha sempre o papel de assistente da empresa.`;
+
+const mensagens = [...historico, {role:"user", content: textoUsuario}];
+
+try{
+const response = await fetch("https://api.anthropic.com/v1/messages", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+model: "claude-sonnet-4-6",
+max_tokens: 1000,
+system: systemPrompt,
+messages: mensagens
+})
+});
+
+if(!response.ok){
+throw new Error("Falha na resposta da API: " + response.status);
+}
+
+const data = await response.json();
+const texto = data.content
+.map(bloco => bloco.type === "text" ? bloco.text : "")
+.filter(Boolean)
+.join("\n")
+.trim();
+
+return texto || "Desculpe, não consegui processar a sua mensagem. Pode repetir, por favor?";
+
+}catch(err){
+console.error("Erro ao contactar a IA:", err);
+return `Peço desculpa, não consegui ligar ao meu sistema inteligente agora. Pode contactar-nos diretamente pelo telefone ${EMPRESA.telefone} ou email ${EMPRESA.email}, ou tente novamente dentro de momentos.`;
+}
+}
+
+/* =========================================================
+   4) FLUXO PRINCIPAL DE ENVIO
+========================================================= */
+async function enviar(){
+
+const input = document.getElementById("msg");
+const btn = document.getElementById("sendBtn");
+const texto = input.value.trim();
+
+if(texto === "") return;
+
+adicionarMensagem(texto, "user");
+input.value = "";
+input.focus();
+btn.disabled = true;
+
+// 0) Se estávamos à espera de "Sim/Não" depois de um formulário enviado
+if(estadoConversa === "pos_form"){
+estadoConversa = null;
+const resp = texto.toLowerCase();
+
+setTimeout(()=>{
+if(resp.includes("sim")){
+adicionarMensagem("Perfeito! Em que mais posso ajudar? Pode também escrever \"marcar visita\" sempre que quiser.", "bot");
+}else{
+const primeiroNome = (clienteAtual.nome || "").split(" ")[0];
+const contracao = inferirContracao(primeiroNome);
+const saudacao = primeiroNome ? `, ${primeiroNome}` : "";
+adicionarMensagem(`Obrigado pelo contacto${saudacao}! 🙏 Foi um prazer ajudar. Vamos fazer chegar os nossos serviços até ${contracao}${primeiroNome ? " " + primeiroNome : " si"}.`, "bot");
+}
+btn.disabled = false;
+}, 350);
+return;
+}
+
+// 1) Se o cliente pede para marcar uma visita, mostra o formulário
+if(pedeFormulario(texto)){
+setTimeout(()=>{
+adicionarMensagem("Com certeza! Só preciso de alguns dados para encaminhar à nossa equipa técnica:", "bot");
+mostrarFormulario();
+btn.disabled = false;
+}, 350);
+return;
+}
+
+// 2) Tenta resposta rápida (instantânea, sem custo de API)
+const rapida = encontrarRapida(texto);
+
+if(rapida){
+historico.push({role:"user", content: texto});
+historico.push({role:"assistant", content: rapida});
+setTimeout(()=>{
+adicionarMensagem(rapida, "bot");
+btn.disabled = false;
+}, 350);
+return;
+}
+
+// 3) Caso contrário, usa a IA para uma resposta inteligente
+mostrarTyping();
+
+const resposta = await perguntarIA(texto);
+
+removerTyping();
+adicionarMensagem(resposta, "bot");
+
+historico.push({role:"user", content: texto});
+historico.push({role:"assistant", content: resposta});
+
+// mantém o histórico com tamanho razoável
+if(historico.length > 20) historico = historico.slice(-20);
+
+btn.disabled = false;
+}
+
+</script>
+
+</body>
+</html>
